@@ -1,0 +1,33 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "temp-webmail",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-01-01",
+  "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "mail.YOUR_DOMAIN.com/*",
+      "zone_name": "YOUR_DOMAIN.com"
+    }
+  ],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "vars": {
+    "MAIL_DOMAIN": "YOUR_DOMAIN.com",
+    "EMAIL_TTL_HOURS": "24"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "temp-webmail-db",
+      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+    }
+  ],
+  "triggers": {
+    "crons": [
+      "0 * * * *"
+    ]
+  }
+}

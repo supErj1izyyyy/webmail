@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563eb" />
+  <title>Temp Mail</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+        </div>
+        <div class="brand-name">Email<span>Temporary</span></div>
+      </div>
+      <div class="badge-ttl" id="ttlBadge">Auto delete 24h</div>
+    </header>
+
+    <!-- Main Card -->
+    <section class="card" aria-label="Alamat Email Sementara">
+      <p class="label">Alamat Email Kamu</p>
+
+      <div class="addr">
+        <svg class="mail-ico" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+        <input type="text" id="emailInput" readonly value="Memuat..." />
+        <button id="btnCopy" class="icon-btn" title="Salin Email" aria-label="Salin email">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+        </button>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="actions">
+        <button id="btnNew" class="btn btn-primary">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+          <span>Buat Baru</span>
+        </button>
+        <button id="btnRefresh" class="btn btn-ghost">
+          <svg id="reloadIcon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+          <span>Refresh</span>
+        </button>
+        <button id="btnCustom" class="btn btn-ghost">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+          <span>Custom</span>
+        </button>
+      </div>
+
+      <!-- History Addresses -->
+      <div id="recentContainer" class="recent-box hidden">
+        <span class="recent-label">Riwayat:</span>
+        <div id="recentList" class="recent-chips"></div>
+      </div>
+    </section>
+
+    <!-- Inbox Section (Accordion style like EmailQu) -->
+    <section class="inbox-section">
+      <div class="inbox-head">
+        <h2>Kotak Masuk <span id="emailCount" class="count">(0)</span></h2>
+        <span id="syncStatus" class="sync-status">Auto-refresh aktif (5d)</span>
+      </div>
+
+      <div class="list" id="inboxList">
+        <div id="emptyState" class="state">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+          <p>Belum ada email masuk</p>
+          <small>Kirim email ke alamat di atas untuk melihatnya di sini secara instan.</small>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Custom Alias Modal -->
+  <div id="customModal" class="overlay hidden">
+    <div class="modal">
+      <button id="closeModalBtn" class="modal-x">&times;</button>
+      <h3>Buat Alamat Custom</h3>
+      <p class="modal-desc">Pilih nama username yang Anda inginkan untuk email Anda.</p>
+      <div class="custom-input-wrap">
+        <input type="text" id="customInput" placeholder="username-kamu" autocomplete="off" spellcheck="false" />
+        <span class="domain-addon" id="modalDomainAddon">@domain</span>
+      </div>
+      <div class="modal-actions">
+        <button id="cancelModalBtn" class="btn btn-ghost">Batal</button>
+        <button id="applyModalBtn" class="btn btn-primary">Gunakan Alamat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
