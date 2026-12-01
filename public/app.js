@@ -120,12 +120,64 @@ function formatTime(ms) {
   });
 }
 
+function createMailCard(item) {
+  const card = document.createElement('div');
+  card.className = 'mail-card';
+  card.id = `mail-${item.id}`;
+  card.dataset.id = item.id;
+
+  const header = document.createElement('div');
+  header.className = 'mail-header';
+  header.innerHTML = `
+    <div class="mail-header-left">
+      <span class="mail-from">${escapeHtml(item.senderName || item.sender)}</span>
+      <span class="mail-subject">${escapeHtml(item.subject)}</span>
+      <span class="mail-snippet">${escapeHtml(item.snippet || '')}</span>
+    </div>
+    <div class="mail-header-right">
+      <span class="mail-time">${formatTime(item.receivedAt)}</span>
+      <svg class="mail-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+    </div>
+  `;
+
+  const content = document.createElement('div');
+  content.className = 'mail-content';
+
+  header.addEventListener('click', async () => {
+    const isOpen = card.classList.toggle('open');
+    if (isOpen && !card.dataset.loaded) {
+      content.innerHTML = '<p style="color:var(--muted);font-size:13px;">Memuat isi email...</p>';
+      try {
+        const res = await fetch(`/api/emails/${encodeURIComponent(item.id)}`);
+        if (!res.ok) throw new Error();
+        const detail = await res.json();
+        renderMailBody(content, detail.email);
+        card.dataset.loaded = '1';
+      } catch {
+        content.innerHTML = '<p style="color:var(--danger);font-size:13px;">Gagal memuat isi email.</p>';
+      }
+    }
+  });
+
+  card.appendChild(header);
+  card.appendChild(content);
+  return card;
+}
+
 function renderEmails() {
   els.emailCount.textContent = `(${state.emails.length})`;
 
-  // Hapus kartu lama kecuali emptyState
-  const existingCards = els.inboxList.querySelectorAll('.mail-card');
-  existingCards.forEach((c) => c.remove());
+  const incomingIds = new Set(state.emails.map((item) => item.id));
+  const cardMap = new Map();
+
+  for (const existing of els.inboxList.querySelectorAll('.mail-card')) {
+    const id = existing.dataset.id;
+    if (!id || !incomingIds.has(id)) {
+      existing.remove();
+    } else {
+      cardMap.set(id, existing);
+    }
+  }
 
   if (state.emails.length === 0) {
     els.emptyState.classList.remove('hidden');
@@ -134,49 +186,13 @@ function renderEmails() {
 
   els.emptyState.classList.add('hidden');
 
-  for (const item of state.emails) {
-    const card = document.createElement('div');
-    card.className = 'mail-card';
-    card.id = `mail-${item.id}`;
-
-    // Header Accordion
-    const header = document.createElement('div');
-    header.className = 'mail-header';
-    header.innerHTML = `
-      <div class="mail-header-left">
-        <span class="mail-from">${escapeHtml(item.senderName || item.sender)}</span>
-        <span class="mail-subject">${escapeHtml(item.subject)}</span>
-        <span class="mail-snippet">${escapeHtml(item.snippet || '')}</span>
-      </div>
-      <div class="mail-header-right">
-        <span class="mail-time">${formatTime(item.receivedAt)}</span>
-        <svg class="mail-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-      </div>
-    `;
-
-    // Content Detail
-    const content = document.createElement('div');
-    content.className = 'mail-content';
-
-    header.addEventListener('click', async () => {
-      const isOpen = card.classList.toggle('open');
-      if (isOpen && !card.dataset.loaded) {
-        content.innerHTML = '<p style="color:var(--muted);font-size:13px;">Memuat isi email...</p>';
-        try {
-          const res = await fetch(`/api/emails/${encodeURIComponent(item.id)}`);
-          if (!res.ok) throw new Error();
-          const detail = await res.json();
-          renderMailBody(content, detail.email);
-          card.dataset.loaded = '1';
-        } catch {
-          content.innerHTML = '<p style="color:var(--danger);font-size:13px;">Gagal memuat isi email.</p>';
-        }
-      }
-    });
-
-    card.appendChild(header);
-    card.appendChild(content);
-    els.inboxList.appendChild(card);
+  for (let i = 0; i < state.emails.length; i++) {
+    const item = state.emails[i];
+    const card = cardMap.get(item.id) || createMailCard(item);
+    const currentAtPos = els.inboxList.children[i + 1];
+    if (currentAtPos !== card) {
+      els.inboxList.insertBefore(card, currentAtPos || null);
+    }
   }
 }
 
